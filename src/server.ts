@@ -276,6 +276,16 @@ export function createApp(): Hono {
 
   // --- MCP endpoint --------------------------------------------------------
   app.all("/mcp", async (c) => {
+    // Stateless server: no session, so nothing ever arrives on a standalone SSE stream. Holding a
+    // GET open kept each function alive until the 60 s timeout (and clients reconnected forever).
+    // The MCP spec lets a server without one answer 405 to GET; DELETE ends a session we never make.
+    if (c.req.method === "GET" || c.req.method === "DELETE") {
+      c.header("Allow", "POST");
+      return c.json(
+        { error: "method_not_allowed", error_description: "This server is stateless: use POST." },
+        405,
+      );
+    }
     const { credentials, badToken } = resolveCredentials(c);
     if (!credentials) {
       c.header(
@@ -295,7 +305,8 @@ export function createApp(): Hono {
 
     const client = new AbrpClient(credentials);
     const server = buildMcpServer(() => client);
-    const transport = new StreamableHTTPTransport();
+    // Reply with plain JSON, so each request ends as soon as its answer is ready.
+    const transport = new StreamableHTTPTransport({ enableJsonResponse: true });
     await server.connect(transport);
     const res = await transport.handleRequest(c);
     return res ?? c.body(null, 204);
