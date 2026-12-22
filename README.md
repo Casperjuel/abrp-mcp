@@ -1,5 +1,9 @@
 # abrp-mcp
 
+> **Archived.** ABRP now publishes an official MCP server: see
+> [their announcement](https://abetterrouteplanner.com/home/pt/resources/article/2026-12-10_mcp-server).
+> Use that instead. This unofficial server is no longer hosted or maintained.
+
 An **unofficial** [Model Context Protocol](https://modelcontextprotocol.io) server for the
 [A Better Route Planner](https://abetterrouteplanner.com) (ABRP) / [Iternio](https://www.iternio.com/api)
 EV routing API. Built with [Hono](https://hono.dev) and deployable on Vercel as a single
